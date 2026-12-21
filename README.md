@@ -1,14 +1,14 @@
 # Christian Lawas — Portfolio
 
 Vite + GSAP static site, published to GitHub Pages.
-Live: https://justindiango-hype.github.io/christianlawas/
+Live: https://christianlawas.ae/
 
 ## Run it locally
 ```bash
 npm install      # once
 npm run dev      # converts any new photos, then opens a live preview
 ```
-Open the address it prints (http://localhost:5173/christianlawas/).
+Open the address it prints (http://localhost:5173/).
 
 ## Change details
 - Email, WhatsApp, footer credit: `site.config.js`

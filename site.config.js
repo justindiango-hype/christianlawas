@@ -8,7 +8,7 @@ export default {
   email: 'christian.lawas13@gmail.com',
   whatsappDisplay: '+971 58 554 0820',
   whatsappNumber: '971585540820',
-  siteUrl: 'https://justindiango-hype.github.io/christianlawas/',
+  siteUrl: 'https://christianlawas.ae/',
   // Footer credit — swap the link for your own domain later.
   creditName: 'Justin Diango',
   creditTitle: 'Website Architect',

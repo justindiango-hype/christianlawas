@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://justindiango-hype.github.io/christianlawas/sitemap.xml
+Sitemap: https://christianlawas.ae/sitemap.xml

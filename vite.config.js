@@ -8,8 +8,8 @@ const siteConfig = () => ({
 });
 
 export default defineConfig({
-  // GitHub Pages serves the site from /christianlawas/
-  base: process.env.BASE_PATH ?? '/christianlawas/',
+  // Served from the root of the custom domain (christianlawas.ae)
+  base: process.env.BASE_PATH ?? '/',
   plugins: [siteConfig()],
   server: { host: true, port: 5173 },
   build: { assetsInlineLimit: 0 },
