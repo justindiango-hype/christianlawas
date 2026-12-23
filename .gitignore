@@ -3,3 +3,7 @@ dist/
 public/img/
 .DS_Store
 .preview/
+
+src/data/content.json
+src/data/selection.json
+public/build-info.json

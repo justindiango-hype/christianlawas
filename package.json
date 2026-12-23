@@ -7,8 +7,9 @@
     "predev": "node scripts/optimize.js",
     "dev": "vite",
     "optimize": "node scripts/optimize.js",
-    "build": "node scripts/optimize.js && vite build",
-    "preview": "vite preview"
+    "build": "node scripts/sync-supabase.mjs && node scripts/optimize.js && vite build",
+    "preview": "vite preview",
+    "sync": "node scripts/sync-supabase.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const SRC = path.join(ROOT, 'photos');
 const OUT = path.join(ROOT, 'public', 'img');
 const MANIFEST = path.join(ROOT, 'src', 'data', 'photos.json');
+const SELECTION = path.join(ROOT, 'src', 'data', 'selection.json'); // written by scripts/sync-supabase.mjs
 const WIDTHS = [640, 1280, 2048];
 const QUALITY = 76;
 const BUDGET_MS = Number(process.env.OPTIMIZE_BUDGET_MS || 0); // 0 = no limit
@@ -72,6 +73,8 @@ async function main() {
   const manifest = {};
   let pending = 0;
   try { cache = JSON.parse(await fs.readFile(MANIFEST, 'utf8')); } catch { cache = {}; }
+  let selection = null;
+  try { selection = JSON.parse(await fs.readFile(SELECTION, 'utf8')); } catch { /* no published selection: use the folders as they are */ }
   const categories = (await fs.readdir(SRC, { withFileTypes: true }))
     .filter((d) => d.isDirectory()).map((d) => d.name).sort();
 
@@ -79,7 +82,12 @@ async function main() {
     const dir = path.join(SRC, category);
     const files = (await fs.readdir(dir)).filter((f) => /\.(jpe?g|png|webp|tiff?)$/i.test(f)).sort();
     const order = await readOrder(dir);
-    const ordered = [...order.filter((f) => files.includes(f)), ...files.filter((f) => !order.includes(f))];
+    let ordered = [...order.filter((f) => files.includes(f)), ...files.filter((f) => !order.includes(f))];
+    // Published from the admin: only these photos, in this order.
+    if (selection?.[category]) {
+      const byId = new Map(files.map((f) => [slugify(f), f]));
+      ordered = selection[category].map((id) => byId.get(id)).filter(Boolean);
+    }
     manifest[category] = [];
     for (const f of ordered) {
       const item = await processImage(path.join(dir, f), category);

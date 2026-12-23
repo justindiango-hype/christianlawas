@@ -1,10 +1,16 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
+# Builds the site and publishes it to GitHub Pages:
+#  - on every push to main,
+#  - every 10 minutes, but only if Christian published something new in the admin
+#    (also keeps the free Supabase project from pausing),
+#  - or by hand (Actions tab, "Run workflow").
 # One-time setup: repository Settings → Pages → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -14,11 +20,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,27 +35,42 @@ jobs:
           node-version: 22
           cache: npm
 
+      # On the timer, stop here unless something new was published from the admin.
+      - name: Is there anything new to publish?
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            node scripts/sync-supabase.mjs --check | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # Converted photos are cached, so only new or changed photos are processed.
       - uses: actions/cache@v4
+        if: steps.check.outputs.skip != 'true'
         with:
           path: |
             public/img
             src/data/photos.json
-          key: photos-${{ hashFiles('photos/**') }}
+          key: photos-${{ github.run_id }}
           restore-keys: photos-
 
       - name: Install
+        if: steps.check.outputs.skip != 'true'
         run: npm ci || npm install
 
-      - name: Build (converts photos, then bundles the site)
+      - name: Build (pulls the published content, converts photos, bundles the site)
+        if: steps.check.outputs.skip != 'true'
         run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.skip != 'true'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

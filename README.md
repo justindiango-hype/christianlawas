@@ -10,6 +10,17 @@ npm run dev      # converts any new photos, then opens a live preview
 ```
 Open the address it prints (http://localhost:5173/).
 
+## Admin (words and photos)
+`https://christianlawas.ae/admin/`: the owner signs in, edits the words, uploads, reorders or removes
+photos, and presses **Publish**. Drafts save as you type; the live site only changes on Publish.
+
+- Data lives in Supabase (`supabase/schema.sql` creates the tables and the access rules; only
+  `admin@christianlawas.ae` can change anything). The page and its public key: `public/admin/`.
+- Publish writes one snapshot row. The deploy workflow checks for a new one every 10 minutes and
+  rebuilds when it finds one (`scripts/sync-supabase.mjs` pulls the words and photos before the build).
+- Default words (used until something is published) are in `public/admin/defaults.json`.
+- Design check without logging in: serve `public/` and open `/admin/#demo` on localhost (fake data, password `demo`).
+
 ## Change details
 - Email, WhatsApp, footer credit: `site.config.js`
 - Chapter text: `index.html`

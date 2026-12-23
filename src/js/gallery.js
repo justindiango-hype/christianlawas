@@ -50,6 +50,11 @@ function spreadPlan(photos) {
 }
 
 export function initGallery({ chapters, lightbox, reduced = false }) {
+  // Intro lines are editable in the admin; the page carries them on each collection button.
+  COLLECTIONS.forEach((c) => {
+    const intro = document.querySelector(`[data-gallery="${c.id}"]`)?.dataset.intro;
+    if (intro) c.intro = intro;
+  });
   const initialHash = location.hash; // read before the chapters rewrite the address
   const body = document.body;
   const root = document.getElementById('gallery');

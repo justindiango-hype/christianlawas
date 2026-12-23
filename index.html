@@ -93,14 +93,10 @@
           <span class="line line--indent"><span>Lawas</span></span>
         </h1>
         <div class="intro__rotator" data-reveal>
-          <span class="intro__lead">Capturing</span>
-          <span class="rotator" aria-label="Weddings, Maternity, Portraits, Spaces, Events">
-            <span class="rotator__sizer" aria-hidden="true">Maternity.</span>
-            <span class="rotator__word">Weddings.</span>
-            <span class="rotator__word">Maternity.</span>
-            <span class="rotator__word">Portraits.</span>
-            <span class="rotator__word">Spaces.</span>
-            <span class="rotator__word">Events.</span>
+          <span class="intro__lead">{{hero_lead}}</span>
+          <span class="rotator" aria-label="{{hero_words_aria}}">
+            <span class="rotator__sizer" aria-hidden="true">{{hero_sizer}}</span>
+            {{hero_words_html}}
           </span>
         </div>
       </div>
@@ -111,10 +107,10 @@
     <!-- 01 Weddings -->
     <section class="chapter chapter--work layout-tall side-right" id="weddings" data-name="Weddings" aria-labelledby="t-weddings">
       <div class="work__text">
-        <p class="kicker" data-reveal>Weddings</p>
-        <h2 id="t-weddings" class="work__title" data-reveal>Two families,<br>one golden hour.</h2>
-        <p class="work__body" data-reveal>From intimate nikkahs to ceremonies on the Marina, I photograph weddings quietly and closely, so the day is remembered as it felt, not only as it looked.</p>
-        <a class="work__cta" href="#weddings" data-gallery="weddings" data-reveal><span>View the collection</span><small data-count="weddings"></small></a>
+        <p class="kicker" data-reveal>{{weddings_label}}</p>
+        <h2 id="t-weddings" class="work__title" data-reveal>{{weddings_title}}</h2>
+        <p class="work__body" data-reveal>{{weddings_body}}</p>
+        <a class="work__cta" href="#weddings" data-gallery="weddings" data-intro="{{weddings_intro}}" data-reveal><span>View the collection</span><small data-count="weddings"></small></a>
       </div>
       <figure class="frame frame--main" data-photo="weddings:0" data-alt="Bride and groom celebrating by the water with the Dubai Marina skyline behind them"></figure>
       <figure class="frame frame--inset" data-photo="weddings:1" data-sizes="20vw" data-alt="Bride and groom exchanging rings beneath a floral arch"></figure>
@@ -123,10 +119,10 @@
     <!-- 02 Maternity -->
     <section class="chapter chapter--work layout-wide side-left" id="maternity" data-name="Maternity" aria-labelledby="t-maternity">
       <div class="work__text">
-        <p class="kicker" data-reveal>Maternity</p>
-        <h2 id="t-maternity" class="work__title" data-reveal>Waiting,<br>in soft light.</h2>
-        <p class="work__body" data-reveal>Unhurried sessions on the beach at sunset or in the comfort of home, made for the weeks you will want to remember most.</p>
-        <a class="work__cta" href="#maternity" data-gallery="maternity" data-reveal><span>View the collection</span><small data-count="maternity"></small></a>
+        <p class="kicker" data-reveal>{{maternity_label}}</p>
+        <h2 id="t-maternity" class="work__title" data-reveal>{{maternity_title}}</h2>
+        <p class="work__body" data-reveal>{{maternity_body}}</p>
+        <a class="work__cta" href="#maternity" data-gallery="maternity" data-intro="{{maternity_intro}}" data-reveal><span>View the collection</span><small data-count="maternity"></small></a>
       </div>
       <figure class="frame frame--main" data-photo="maternity:0" data-alt="Expecting couple walking hand in hand along the beach"></figure>
       <figure class="frame frame--inset" data-photo="maternity:1" data-sizes="20vw" data-alt="Expecting parents holding up an ultrasound photo"></figure>
@@ -135,10 +131,10 @@
     <!-- 03 Portraits -->
     <section class="chapter chapter--work layout-tall side-right" id="portraits" data-name="Portraits" aria-labelledby="t-portraits">
       <div class="work__text">
-        <p class="kicker" data-reveal>Portraits</p>
-        <h2 id="t-portraits" class="work__title" data-reveal>People,<br>as they are.</h2>
-        <p class="work__body" data-reveal>Indoor studio headshots and natural-light portraits: clean, considered and true to the person in front of the lens.</p>
-        <a class="work__cta" href="#portraits" data-gallery="portraits" data-reveal><span>View the collection</span><small data-count="portraits"></small></a>
+        <p class="kicker" data-reveal>{{portraits_label}}</p>
+        <h2 id="t-portraits" class="work__title" data-reveal>{{portraits_title}}</h2>
+        <p class="work__body" data-reveal>{{portraits_body}}</p>
+        <a class="work__cta" href="#portraits" data-gallery="portraits" data-intro="{{portraits_intro}}" data-reveal><span>View the collection</span><small data-count="portraits"></small></a>
       </div>
       <figure class="frame frame--main" data-photo="portraits:0" data-alt="Studio portrait of a toddler in a party hat"></figure>
       <figure class="frame frame--inset" data-photo="portraits:2" data-sizes="20vw" data-alt="Portrait by Christian Lawas"></figure>
@@ -147,10 +143,10 @@
     <!-- 04 Spaces -->
     <section class="chapter chapter--work layout-wide side-left" id="spaces" data-name="Spaces" aria-labelledby="t-spaces">
       <div class="work__text">
-        <p class="kicker" data-reveal>Spaces — Real Estate</p>
-        <h2 id="t-spaces" class="work__title" data-reveal>Light, line<br>and marble.</h2>
-        <p class="work__body" data-reveal>Architectural and real estate photography for homes and interiors across Dubai, composed to show the space and sell the feeling.</p>
-        <a class="work__cta" href="#spaces" data-gallery="spaces" data-reveal><span>View the collection</span><small data-count="spaces"></small></a>
+        <p class="kicker" data-reveal>{{spaces_label}}</p>
+        <h2 id="t-spaces" class="work__title" data-reveal>{{spaces_title}}</h2>
+        <p class="work__body" data-reveal>{{spaces_body}}</p>
+        <a class="work__cta" href="#spaces" data-gallery="spaces" data-intro="{{spaces_intro}}" data-reveal><span>View the collection</span><small data-count="spaces"></small></a>
       </div>
       <figure class="frame frame--main" data-photo="spaces:0" data-alt="Bright villa interior with floor-to-ceiling windows"></figure>
       <figure class="frame frame--inset" data-photo="spaces:1" data-sizes="20vw" data-alt="Glass staircase in a modern villa"></figure>
@@ -159,10 +155,10 @@
     <!-- 05 Events -->
     <section class="chapter chapter--work layout-wide side-right" id="events" data-name="Events" aria-labelledby="t-events">
       <div class="work__text">
-        <p class="kicker" data-reveal>Events</p>
-        <h2 id="t-events" class="work__title" data-reveal>The room,<br>remembered.</h2>
-        <p class="work__body" data-reveal>Corporate events, stage performances, launches and celebrations, documented with energy and an eye for the details that matter.</p>
-        <a class="work__cta" href="#events" data-gallery="events" data-reveal><span>View the collection</span><small data-count="events"></small></a>
+        <p class="kicker" data-reveal>{{events_label}}</p>
+        <h2 id="t-events" class="work__title" data-reveal>{{events_title}}</h2>
+        <p class="work__body" data-reveal>{{events_body}}</p>
+        <a class="work__cta" href="#events" data-gallery="events" data-intro="{{events_intro}}" data-reveal><span>View the collection</span><small data-count="events"></small></a>
       </div>
       <figure class="frame frame--main" data-photo="events:0" data-alt="Guests arriving through a softly lit arched corridor at an evening event"></figure>
       <figure class="frame frame--inset" data-photo="events:1" data-sizes="20vw" data-alt="Volunteer at a Dubai community run"></figure>
@@ -173,11 +169,11 @@
       <figure class="frame frame--about" data-photo="about:1" data-sizes="(max-width: 860px) 90vw, 34vw" data-alt="Portrait of photographer Christian Lawas with his camera"></figure>
       <div class="about__text" data-scroll-area>
         <p class="kicker" data-reveal>About</p>
-        <h2 id="t-about" class="about__title" data-reveal>Clean, compelling visuals, told with intention.</h2>
-        <div class="about__stat" data-reveal><span class="about__num">7</span><span class="about__label">Years<br>behind the lens</span></div>
-        <p class="about__body" data-reveal>Based in Dubai with 7 years of experience behind the lens, I specialize in crafting clean, compelling visuals across commercial and lifestyle photography. My work ranges from high-energy corporate events and architectural real estate to intimate weddings, indoor studio headshots, maternity, and couple portraiture.</p>
-        <p class="about__body" data-reveal>Whether documenting live stage performances, detailing luxury interior design, or framing candid emotional moments between loved ones, my approach balances composition, lighting, and detail to tell an authentic visual story tailored to every client.</p>
-        <p class="about__tags" data-reveal>Weddings · Maternity · Portraits · Spaces · Events · Corporate</p>
+        <h2 id="t-about" class="about__title" data-reveal>{{about_title}}</h2>
+        <div class="about__stat" data-reveal><span class="about__num">{{about_years}}</span><span class="about__label">{{about_years_label}}</span></div>
+        <p class="about__body" data-reveal>{{about_p1}}</p>
+        <p class="about__body" data-reveal>{{about_p2}}</p>
+        <p class="about__tags" data-reveal>{{about_tags}}</p>
       </div>
     </section>
 
@@ -185,7 +181,7 @@
     <section class="chapter chapter--contact" id="contact" data-name="Contact" aria-labelledby="t-contact">
       <div class="contact__inner">
         <p class="kicker" data-reveal>Enquiries</p>
-        <h2 id="t-contact" class="contact__title" data-reveal>Let’s create<br>something timeless.</h2>
+        <h2 id="t-contact" class="contact__title" data-reveal>{{contact_title}}</h2>
         <div class="contact__links">
           <a class="contact__link" href="mailto:{{email}}" data-reveal>
             <span class="contact__label">Email</span>
