@@ -108,10 +108,9 @@ a { color: inherit; }
 .login__form { width: min(380px, 100%); }
 .login__mark { font: 500 20px/1 var(--serif); letter-spacing: -0.01em; margin-bottom: 56px; display: none; }
 .login h1 { font: 500 clamp(34px, 4vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
-.login__lede { margin: 14px 0 32px; color: var(--muted); max-width: 34ch; }
+.login h1 { margin-bottom: 32px; }
 .login .btn { width: 100%; min-height: 48px; margin-top: 8px; }
 .login__error { min-height: 22px; margin-top: 14px; color: var(--danger); font-size: 14px; font-weight: 600; }
-.login__note { margin-top: 28px; color: var(--muted); font-size: 13px; }
 
 /* ---------- Fields ---------- */
 .field { display: grid; gap: 6px; }

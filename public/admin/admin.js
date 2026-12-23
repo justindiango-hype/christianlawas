@@ -278,7 +278,6 @@ function renderLogin() {
         <form class="login__form" id="login" novalidate>
           <p class="login__mark">Christian Lawas</p>
           <h1>Welcome back</h1>
-          <p class="login__lede">Sign in to change the words and photos on christianlawas.ae.</p>
           <div class="field">
             <label for="u">Username</label>
             <input class="input" id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
@@ -292,7 +291,6 @@ function renderLogin() {
           </div>
           <p class="login__error" id="login-error" role="alert"></p>
           <button class="btn btn--primary" type="submit">Sign in</button>
-          <p class="login__note">Only the site owner can sign in here.</p>
         </form>
       </div>
     </main>`;
