@@ -21,6 +21,7 @@ const ICON = {
   eyeOff: '<path d="M3.5 4.5l17 15M10 6a9 9 0 0 1 2-.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.4 7.6A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.5c1.4 0 2.6-.3 3.7-.8M10.2 10.2a2.8 2.8 0 0 0 3.6 3.6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   out: '<path d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M14.5 8.5 18 12l-3.5 3.5M18 12H9.5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L16 12l4 4"/>',
 };
 const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
@@ -125,7 +126,7 @@ async function token() {
   const s = S.session;
   if (!s) return null;
   if (s.expires_at - Date.now() / 1000 > 60) return s.access_token;
-  try { writeSession(await authRequest('refresh_token', { refresh_token: s.refresh_token })); return S.session.access_token; }
+  try { writeSession({ ...(await authRequest('refresh_token', { refresh_token: s.refresh_token })), email: s.email }); return S.session.access_token; }
   catch { writeSession(null); location.reload(); throw new ApiError('Your session ended. Please sign in again.', 401); }
 }
 
@@ -153,9 +154,19 @@ const realApi = {
   async signIn(username, password) {
     const name = username.trim().toLowerCase();
     const email = name.includes('@') ? name : `${name}@${S.cfg.adminEmailDomain}`;
-    writeSession(await authRequest('password', { email, password }));
+    writeSession({ ...(await authRequest('password', { email, password })), email });
   },
   signOut() { writeSession(null); },
+  async changePassword(current, next) {
+    const email = S.session?.email || `admin@${S.cfg.adminEmailDomain}`;
+    try { await authRequest('password', { email, password: current }); }
+    catch (ex) { throw new ApiError('wrong-current', ex.status); }
+    try { await sb('/auth/v1/user', { method: 'PUT', body: { password: next } }); }
+    catch (ex) {
+      let msg = ''; try { msg = JSON.parse(ex.message).msg || ''; } catch { /* plain text */ }
+      throw new ApiError(/different|same/i.test(msg) ? 'same' : /weak|short|characters/i.test(msg) ? 'weak' : 'failed', ex.status);
+    }
+  },
   async loadContent() {
     const rows = await sb('/rest/v1/site_content?select=key,value');
     return Object.fromEntries(rows.map((r) => [r.key, r.value]));
@@ -198,6 +209,7 @@ function demoApi() {
   return {
     async signIn(u, p) { await wait(500); if (p !== 'demo') throw new ApiError('bad', 400); sessionStorage.setItem('cl-demo', '1'); },
     signOut() { sessionStorage.removeItem('cl-demo'); sessionStorage.removeItem('cl-demo-mode'); },
+    async changePassword(cur) { await wait(600); if (cur !== 'demo') throw new ApiError('wrong-current', 400); },
     async loadContent() { await wait(); return store.content; },
     async saveContent(pairs) { await wait(300); Object.assign(store.content, pairs); },
     async loadPhotos() { await wait(); return JSON.parse(JSON.stringify(store.photos)); },
@@ -326,6 +338,7 @@ function renderShell() {
           <div class="nav"><p class="nav__title">Photos</p>${navPhotos}</div>
           <div class="side__foot">
             <span>Changes save as you type. Press Publish when you want visitors to see them.</span>
+            <a class="nav__link" href="#/account" data-route="account:password">${icon('lock')}<span>Change password</span></a>
             <button class="btn" id="signout" type="button">${icon('out')}Sign out</button>
           </div>
         </nav>
@@ -347,6 +360,7 @@ function renderShell() {
    Pages
    ========================================================================== */
 function parseRoute() {
+  if (location.hash.startsWith('#/account')) return { kind: 'account', id: 'password' };
   const m = location.hash.match(/^#\/(words|photos)\/([a-z]+)/);
   if (m && (m[1] === 'words' ? WORDS : PHOTO_PAGES).some((x) => x.id === m[2])) return { kind: m[1], id: m[2] };
   return { kind: 'words', id: 'home' };
@@ -357,7 +371,8 @@ function renderRoute() {
   const key = `${S.route.kind}:${S.route.id}`;
   $$('.nav__link').forEach((a) => (a.dataset.route === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const main = $('#main');
-  if (S.route.kind === 'words') renderWords(main, WORDS.find((w) => w.id === S.route.id));
+  if (S.route.kind === 'account') renderAccount(main);
+  else if (S.route.kind === 'words') renderWords(main, WORDS.find((w) => w.id === S.route.id));
   else renderPhotos(main, PHOTO_PAGES.find((p) => p.id === S.route.id));
   main.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0);
   updateChrome();
@@ -396,6 +411,49 @@ function renderWords(main, page) {
     S.content[el.name] = el.value; pendingContent[el.name] = el.value; flushContent(); updateChrome();
   });
   $('#words').addEventListener('focusout', () => flushContent.flush());
+}
+
+/* ---------- Account: change password ---------- */
+const MIN_PASSWORD = 10;
+function renderAccount(main) {
+  const pw = (id, label, auto, hint) => `<div class="field"><label for="${id}">${label}</label><div class="pw"><input class="input" id="${id}" type="password" autocomplete="${auto}" required><button class="pw__toggle" type="button" aria-label="Show ${label.toLowerCase()}" aria-pressed="false">${icon('eye')}</button></div>${hint ? `<p class="field__hint">${hint}</p>` : ''}</div>`;
+  main.innerHTML = `
+    <div class="page">
+      <header class="page__head"><div class="page__titles"><h1 class="page__title">Change password</h1><p class="page__lede">Choose a password only you know. You stay signed in after changing it.</p></div></header>
+      <form id="pwform" novalidate>
+        <input type="text" name="username" value="admin" autocomplete="username" hidden>
+        ${pw('pw-cur', 'Current password', 'current-password')}
+        ${pw('pw-new', 'New password', 'new-password', `At least ${MIN_PASSWORD} characters. A few random words joined together works well.`)}
+        ${pw('pw-new2', 'New password again', 'new-password')}
+        <p class="login__error" id="pw-error" role="alert"></p>
+        <button class="btn btn--primary" type="submit">Change password</button>
+      </form>
+    </div>`;
+  $$('.pw__toggle', main).forEach((t) => t.addEventListener('click', () => {
+    const input = t.previousElementSibling; const show = input.type === 'password'; input.type = show ? 'text' : 'password';
+    t.innerHTML = icon(show ? 'eyeOff' : 'eye'); t.setAttribute('aria-pressed', String(show));
+  }));
+  const form = $('#pwform'); const err = $('#pw-error');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const cur = $('#pw-cur').value; const next = $('#pw-new').value; const again = $('#pw-new2').value;
+    const fail = (msg, id) => { err.textContent = msg; $(id).focus(); };
+    if (!cur) return fail('Enter your current password.', '#pw-cur');
+    if (next.length < MIN_PASSWORD) return fail(`The new password needs at least ${MIN_PASSWORD} characters.`, '#pw-new');
+    if (next === cur) return fail('The new password must be different from the current one.', '#pw-new');
+    if (next !== again) return fail('The two new passwords don’t match.', '#pw-new2');
+    const btn = $('button[type="submit"]', form); btn.classList.add('is-busy');
+    try {
+      await api.changePassword(cur, next);
+      form.reset(); toast('Password changed. Use the new one next time you sign in.', { ms: 7000 });
+    } catch (ex) {
+      err.textContent = ex.message === 'wrong-current' ? 'The current password isn’t right.'
+        : ex.message === 'same' ? 'The new password must be different from the current one.'
+        : ex.message === 'weak' ? 'That password is too easy to guess. Try a longer one.'
+        : 'The password could not be changed. Check your connection and try again.';
+      $(ex.message === 'wrong-current' ? '#pw-cur' : '#pw-new').focus();
+    } finally { btn.classList.remove('is-busy'); }
+  });
 }
 
 /* ---------- Photos ---------- */
