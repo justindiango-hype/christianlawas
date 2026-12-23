@@ -252,7 +252,6 @@ function updateChrome() {
   else if (recent) { kind = 'busy'; text = 'Updating the live site…'; }
   chip.dataset.kind = kind; $('.status__text', chip).textContent = text;
   btn.disabled = S.publishing || !isDirty() || S.saving > 0 || S.uploads.length > 0;
-  $$('.nav__count[data-cat]').forEach((el) => { el.textContent = photosIn(el.dataset.cat).length || ''; });
 }
 setInterval(() => { if ($('#status')) updateChrome(); }, 30000);
 
@@ -312,7 +311,7 @@ function renderLogin() {
    ========================================================================== */
 function renderShell() {
   const navWords = WORDS.map((w) => `<a class="nav__link" href="#/words/${w.id}" data-route="words:${w.id}">${esc(w.label)}</a>`).join('');
-  const navPhotos = PHOTO_PAGES.map((p) => `<a class="nav__link" href="#/photos/${p.id}" data-route="photos:${p.id}"><span>${esc(p.label)}</span><span class="nav__count" data-cat="${p.cat}"></span></a>`).join('');
+  const navPhotos = PHOTO_PAGES.map((p) => `<a class="nav__link" href="#/photos/${p.id}" data-route="photos:${p.id}"><span>${esc(p.label)}</span></a>`).join('');
   $('#app').innerHTML = `
     <div class="shell" id="shell">
       <header class="bar">
@@ -471,7 +470,7 @@ function renderPhotos(main, page) {
   main.innerHTML = `
     <div class="page page--wide">
       <header class="page__head">
-        <div class="page__titles"><h1 class="page__title">${esc(page.title)}</h1><p class="page__lede" id="count-line"></p></div>
+        <div class="page__titles"><h1 class="page__title">${esc(page.title)}</h1></div>
         <div class="page__actions">
           <button class="btn" id="add" type="button">${icon('upload')}Add photos</button>
           <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden>
@@ -487,7 +486,6 @@ function renderPhotos(main, page) {
 function drawGrid(cat) {
   const wrap = $('#grid-wrap'); if (!wrap || S.route.id !== PHOTO_PAGES.find((p) => p.cat === cat)?.id) return;
   const list = photosIn(cat);
-  $('#count-line').textContent = list.length ? plural(list.length, 'photo', 'photos') : '';
   if (!list.length && !S.uploads.length) {
     wrap.innerHTML = `<div class="empty">${icon('image')}<p class="empty__title">No photos yet</p><button class="btn btn--primary" id="empty-add" type="button">${icon('upload')}Add photos</button></div>`;
     $('#empty-add').addEventListener('click', () => $('#file').click());
