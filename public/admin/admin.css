@@ -116,7 +116,6 @@ a { color: inherit; }
 .field { display: grid; gap: 6px; }
 .field + .field { margin-top: 20px; }
 .field label, .field__label { font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
-.field__hint { color: var(--muted); font-size: 13px; line-height: 1.45; }
 .input, .textarea {
   width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius);
   background: var(--ivory); padding: 11px 14px; min-height: 46px; font-size: 16px; line-height: 1.5;
@@ -192,7 +191,6 @@ a { color: inherit; }
 .group__lede { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
 
 /* ---------- Photos ---------- */
-.drop-hint { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin: -12px 0 20px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 18px 16px; list-style: none; }
 .tile { position: relative; border-radius: var(--radius); transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease); }
 .tile__frame { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--beige); box-shadow: 0 0 0 1px var(--line) inset; }

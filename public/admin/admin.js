@@ -36,46 +36,42 @@ const COLLECTIONS = [
 ];
 
 const collectionFields = (id, label) => ([
-  { key: `${id}_label`, label: 'Small heading', hint: `The short label above the headline. Right now: “${label}”.`, type: 'text' },
-  { key: `${id}_title`, label: 'Headline', hint: 'Press Enter to start a new line, just like it breaks on the site.', type: 'title' },
-  { key: `${id}_body`, label: 'Paragraph', hint: 'The few lines under the headline.', type: 'area' },
-  { key: `${id}_intro`, label: 'Opening line of the full collection', hint: 'Shown at the top when someone clicks “View the collection”.', type: 'area', tight: true },
+  { key: `${id}_label`, label: 'Small heading', type: 'text' },
+  { key: `${id}_title`, label: 'Headline', type: 'title' },
+  { key: `${id}_body`, label: 'Paragraph', type: 'area' },
+  { key: `${id}_intro`, label: 'Opening line of the full collection', type: 'area', tight: true },
 ]);
 
 const WORDS = [
   {
     id: 'home', label: 'Homepage', title: 'Homepage: words',
-    lede: 'The first thing people read when they arrive.',
     fields: [
-      { key: 'hero_lead', label: 'Opening word', hint: 'Sits in front of the changing words, like “Capturing”.', type: 'text' },
-      { key: 'hero_words', label: 'Changing words', hint: 'One word per line. They take turns on the homepage.', type: 'area', tight: true },
+      { key: 'hero_lead', label: 'Opening word', type: 'text' },
+      { key: 'hero_words', label: 'Changing words (one per line)', type: 'area', tight: true },
     ],
   },
   ...COLLECTIONS.map((c) => ({
     id: c.id, label: c.label, title: `${c.label}: words`,
-    lede: `The text on the ${c.label} section and its full collection.`,
     fields: collectionFields(c.id, c.label),
   })),
   {
     id: 'about', label: 'About', title: 'About: words',
-    lede: 'The story section with your portrait.',
     fields: [
       { key: 'about_title', label: 'Headline', type: 'title' },
-      { key: 'about_years', label: 'Years of experience', hint: 'Just the number.', type: 'text', short: true },
-      { key: 'about_years_label', label: 'Words beside the number', hint: 'Press Enter for a new line.', type: 'area', tight: true },
+      { key: 'about_years', label: 'Years of experience', type: 'text', short: true },
+      { key: 'about_years_label', label: 'Words beside the number', type: 'area', tight: true },
       { key: 'about_p1', label: 'First paragraph', type: 'area' },
       { key: 'about_p2', label: 'Second paragraph', type: 'area' },
-      { key: 'about_tags', label: 'Services line', hint: 'Separate with a dot, like Weddings · Maternity · Portraits.', type: 'text' },
+      { key: 'about_tags', label: 'Services line', type: 'text' },
     ],
   },
   {
     id: 'contact', label: 'Contact', title: 'Contact: words and details',
-    lede: 'Where enquiries go. Change these and the buttons on the site follow.',
     fields: [
-      { key: 'contact_title', label: 'Headline', hint: 'Press Enter for a new line.', type: 'title' },
+      { key: 'contact_title', label: 'Headline', type: 'title' },
       { key: 'contact_email', label: 'Email address', type: 'text', input: 'email' },
-      { key: 'contact_whatsapp_display', label: 'WhatsApp number, as people read it', hint: 'For example +971 58 555 0820.', type: 'text', input: 'tel' },
-      { key: 'contact_whatsapp_number', label: 'WhatsApp number, digits only', hint: 'Used for the chat link: country code and number, no plus or spaces.', type: 'text', input: 'tel' },
+      { key: 'contact_whatsapp_display', label: 'WhatsApp number (as shown)', type: 'text', input: 'tel' },
+      { key: 'contact_whatsapp_number', label: 'WhatsApp number (digits only)', type: 'text', input: 'tel' },
     ],
   },
 ];
@@ -85,10 +81,6 @@ const PHOTO_PAGES = [
   ...COLLECTIONS.map((c) => ({ id: c.id, cat: c.id, label: c.label, title: `${c.label}: photos`, inset: c.id === 'portraits' ? 2 : 1 })),
   { id: 'about', cat: 'about', label: 'About', title: 'About: photos', inset: 1, about: true },
 ];
-const photoLede = (page) => page.about
-  ? 'Photo 1 opens the homepage and photo 2 sits beside your story.'
-  : `Photo 1 is the cover on the homepage${page.inset ? `, and photo ${page.inset + 1} sits beside it` : ''}.`;
-
 /* ---------- Application state ---------- */
 const S = {
   cfg: null, defaults: {}, session: null, demo: false,
@@ -335,7 +327,6 @@ function renderShell() {
           <div class="nav"><p class="nav__title">Words</p>${navWords}</div>
           <div class="nav"><p class="nav__title">Photos</p>${navPhotos}</div>
           <div class="side__foot">
-            <span>Changes save as you type. Press Publish when you want visitors to see them.</span>
             <a class="nav__link" href="#/account" data-route="account:password">${icon('lock')}<span>Change password</span></a>
             <button class="btn" id="signout" type="button">${icon('out')}Sign out</button>
           </div>
@@ -390,12 +381,11 @@ const flushContent = debounce(async () => {
 function renderWords(main, page) {
   main.innerHTML = `
     <div class="page">
-      <header class="page__head"><div class="page__titles"><h1 class="page__title">${esc(page.title)}</h1><p class="page__lede">${esc(page.lede)}</p></div></header>
+      <header class="page__head"><div class="page__titles"><h1 class="page__title">${esc(page.title)}</h1></div></header>
       <form id="words" novalidate autocomplete="off">
         ${page.fields.map((f) => {
           const id = `f-${f.key}`; const val = esc(S.content[f.key] ?? '');
-          const hint = f.hint ? `<p class="field__hint" id="${id}-h">${esc(f.hint)}</p>` : '';
-          const aria = f.hint ? ` aria-describedby="${id}-h"` : '';
+          const hint = ''; const aria = '';
           const control = f.type === 'text'
             ? `<input class="input" id="${id}" name="${f.key}" type="${f.input || 'text'}" value="${val}"${aria}${f.short ? ' style="max-width:160px"' : ''}>`
             : `<textarea class="textarea ${f.type === 'title' ? 'textarea--title' : ''} ${f.tight ? 'textarea--tight' : ''}" id="${id}" name="${f.key}" rows="${f.type === 'title' ? 2 : f.tight ? 3 : 5}"${aria}>${val}</textarea>`;
@@ -417,11 +407,11 @@ function renderAccount(main) {
   const pw = (id, label, auto, hint) => `<div class="field"><label for="${id}">${label}</label><div class="pw"><input class="input" id="${id}" type="password" autocomplete="${auto}" required><button class="pw__toggle" type="button" aria-label="Show ${label.toLowerCase()}" aria-pressed="false">${icon('eye')}</button></div>${hint ? `<p class="field__hint">${hint}</p>` : ''}</div>`;
   main.innerHTML = `
     <div class="page">
-      <header class="page__head"><div class="page__titles"><h1 class="page__title">Change password</h1><p class="page__lede">Choose a password only you know. You stay signed in after changing it.</p></div></header>
+      <header class="page__head"><div class="page__titles"><h1 class="page__title">Change password</h1></div></header>
       <form id="pwform" novalidate>
         <input type="text" name="username" value="admin" autocomplete="username" hidden>
         ${pw('pw-cur', 'Current password', 'current-password')}
-        ${pw('pw-new', 'New password', 'new-password', `At least ${MIN_PASSWORD} characters. A few random words joined together works well.`)}
+        ${pw('pw-new', 'New password', 'new-password')}
         ${pw('pw-new2', 'New password again', 'new-password')}
         <p class="login__error" id="pw-error" role="alert"></p>
         <button class="btn btn--primary" type="submit">Change password</button>
@@ -487,7 +477,6 @@ function renderPhotos(main, page) {
           <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden>
         </div>
       </header>
-      <p class="drop-hint">${esc(photoLede(page))} Drag to reorder, or use the arrows.</p>
       <div id="grid-wrap"><ul class="grid" aria-label="${esc(page.label)} photos">${Array.from({ length: 8 }, () => '<li class="tile"><div class="tile__frame skel"></div></li>').join('')}</ul></div>
     </div>`;
   $('#add').addEventListener('click', () => $('#file').click());
@@ -498,9 +487,9 @@ function renderPhotos(main, page) {
 function drawGrid(cat) {
   const wrap = $('#grid-wrap'); if (!wrap || S.route.id !== PHOTO_PAGES.find((p) => p.cat === cat)?.id) return;
   const list = photosIn(cat);
-  $('#count-line').textContent = list.length ? `${plural(list.length, 'photo', 'photos')} in this collection.` : 'No photos in this collection yet.';
+  $('#count-line').textContent = list.length ? plural(list.length, 'photo', 'photos') : '';
   if (!list.length && !S.uploads.length) {
-    wrap.innerHTML = `<div class="empty">${icon('image')}<p class="empty__title">Add the first photos</p><p>Choose photos from your computer or phone, or drop them anywhere on this page. They are resized for you.</p><button class="btn btn--primary" id="empty-add" type="button">${icon('upload')}Add photos</button></div>`;
+    wrap.innerHTML = `<div class="empty">${icon('image')}<p class="empty__title">No photos yet</p><button class="btn btn--primary" id="empty-add" type="button">${icon('upload')}Add photos</button></div>`;
     $('#empty-add').addEventListener('click', () => $('#file').click());
     return;
   }
